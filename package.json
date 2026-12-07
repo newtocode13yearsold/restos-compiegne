@@ -1,0 +1,10 @@
+{
+  "name": "restos-compiegne",
+  "private": true,
+  "description": "Où manger à Compiègne ? La carte de tous les restaurants, en couleur par genre de cuisine.",
+  "scripts": {
+    "test": "node --test tests/hours.test.js",
+    "restos": "node scripts/fetch-restos.mjs",
+    "start": "npx -y serve . -l 6350"
+  }
+}
