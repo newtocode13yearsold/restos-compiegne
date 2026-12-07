@@ -121,19 +121,45 @@
   }
 
   /* ---------- carte : Leaflet ---------- */
+  // Taille des points selon le zoom : petits vus de loin, normaux dans la rue.
+  // r = rayon en pixels, w = épaisseur du bord blanc.
+  function dotSize(zoom, mode) {
+    var r, w;
+    if (zoom >= 17) { r = 9; w = 2.5; }
+    else if (zoom >= 16) { r = 8; w = 2.5; }
+    else if (zoom >= 15) { r = 6.5; w = 2; }
+    else if (zoom >= 14) { r = 5; w = 1.5; }
+    else if (zoom >= 13) { r = 4; w = 1.2; }
+    else { r = 3; w = 1; }
+    if (mode === 'selected') return { r: Math.max(9, r * 1.6), w: w + 1.5 };
+    if (mode === 'hover') return { r: r * 1.35, w: w };
+    return { r: r, w: w };
+  }
+
   function leafletMap() {
     var map = L.map('map', { zoomControl: !isPhone(), tap: true }).setView(CFG.CENTER, CFG.ZOOM);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19, subdomains: 'abc',
       attribution: '© <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>',
     }).addTo(map);
+    // Dessin sur un canvas : plus léger, et "tolerance" agrandit la zone qu'on peut
+    // toucher autour de chaque point sans grossir le point.
+    var renderer = L.canvas({ padding: 0.5, tolerance: isPhone() ? 10 : 3 });
     var layer = L.layerGroup().addTo(map);
-    var markers = {}, meMarker = null;
+    var markers = {}, meMarker = null, hovered = null;
+
+    function restyle(id) {
+      var s = dotSize(map.getZoom(), id === state.selected ? 'selected' : id === hovered ? 'hover' : '');
+      markers[id].setStyle({ radius: s.r, weight: s.w });
+    }
+    function restyleAll() { Object.keys(markers).forEach(restyle); }
+    map.on('zoomend', restyleAll);
 
     return {
       add: function (r, onClick) {
+        var s = dotSize(map.getZoom(), '');
         var m = L.circleMarker([r.lat, r.lon], {
-          radius: 8, weight: 2.5, color: '#fff', fillColor: G[r.genre].color, fillOpacity: 1,
+          renderer: renderer, radius: s.r, weight: s.w, color: '#fff', fillColor: G[r.genre].color, fillOpacity: 1,
         });
         if (!isPhone()) m.bindTooltip(r.name, { className: 'resto-tip', direction: 'top', offset: [0, -8] });
         m.on('click', function () { onClick(r); });
@@ -144,12 +170,13 @@
         ids.forEach(function (id) { layer.addLayer(markers[id]); });
       },
       select: function (id) {
-        Object.keys(markers).forEach(function (k) { markers[k].setStyle({ radius: 8, weight: 2.5 }); });
-        if (id && markers[id]) { markers[id].setStyle({ radius: 13, weight: 4 }); markers[id].bringToFront(); }
+        restyleAll();
+        if (id && markers[id]) markers[id].bringToFront();
       },
       hover: function (id, on) {
         var m = markers[id]; if (!m) return;
-        if (id !== state.selected) m.setStyle({ radius: on ? 11 : 8 });
+        hovered = on ? id : null;
+        restyle(id);
         if (on) m.bringToFront();
       },
       focus: function (r) { map.setView([r.lat, r.lon], Math.max(map.getZoom(), 16), { animate: true }); offsetForSheet(map); },
@@ -192,10 +219,15 @@
       styles: [{ featureType: 'poi.business', stylers: [{ visibility: 'off' }] }],
     });
     var markers = {}, meMarker = null;
-    function iconFor(r, big) {
-      return { path: google.maps.SymbolPath.CIRCLE, scale: big ? 12 : 8, fillColor: G[r.genre].color, fillOpacity: 1, strokeColor: '#fff', strokeWeight: big ? 4 : 2.5 };
+    function iconFor(r, mode) {
+      if (mode === true) mode = 'selected';
+      var s = dotSize(map.getZoom(), mode || '');
+      return { path: google.maps.SymbolPath.CIRCLE, scale: s.r, fillColor: G[r.genre].color, fillOpacity: 1, strokeColor: '#fff', strokeWeight: s.w };
     }
     var byId = {};
+    map.addListener('zoom_changed', function () {
+      Object.keys(markers).forEach(function (k) { markers[k].setIcon(iconFor(byId[k], k === state.selected)); });
+    });
     return {
       add: function (r, onClick) {
         byId[r.id] = r;
@@ -212,7 +244,7 @@
       },
       hover: function (id, on) {
         var m = markers[id]; if (!m || id === state.selected) return;
-        m.setIcon(iconFor(byId[id], on)); m.setZIndex(on ? 998 : 1);
+        m.setIcon(iconFor(byId[id], on ? 'hover' : '')); m.setZIndex(on ? 998 : 1);
       },
       focus: function (r) {
         map.panTo({ lat: r.lat, lng: r.lon });
