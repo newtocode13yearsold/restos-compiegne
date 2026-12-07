@@ -386,7 +386,7 @@
     renderChips();
     els.list.innerHTML = list.map(itemHtml).join('');
     els.count.textContent = list.length + (list.length > 1 ? ' lieux' : ' lieu') +
-      (state.f.open ? ' ouverts maintenant' : '') + (state.me ? ', du plus proche au plus loin' : '');
+      (state.f.open ? (list.length > 1 ? ' ouverts' : ' ouvert') + ' maintenant' : '') + (state.me ? ', du plus proche au plus loin' : '');
     els.empty.hidden = list.length > 0;
     var active = state.q || anyGenre() || state.f.open || state.f.takeaway || state.f.delivery || state.f.terrace;
     els.reset.hidden = !active;
@@ -492,7 +492,7 @@
       var id = b.getAttribute('data-g');
       state.genres[id] = !state.genres[id];
       if (state.selected) closeDetail();
-      render({ fit: true });
+      render(); // la carte garde son zoom
     });
     document.querySelector('.toggles').addEventListener('click', function (e) {
       var b = e.target.closest('.toggle'); if (!b) return;
@@ -500,7 +500,7 @@
       state.f[f] = !state.f[f];
       b.setAttribute('aria-pressed', state.f[f] ? 'true' : 'false');
       if (state.selected) closeDetail();
-      render({ fit: true });
+      render(); // la carte garde son zoom
     });
     els.reset.addEventListener('click', function () {
       state.q = ''; els.q.value = ''; els.clearQ.hidden = true; state.genres = {};
