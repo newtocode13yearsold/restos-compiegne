@@ -48,3 +48,13 @@ test('genres : tag OSM, puis nom, sinon Autre', () => {
   assert.deepStrictEqual(g, { genre: 'italien', guessed: true });
   assert.strictEqual(C.classify({ cuisine: '', name: 'Winner' }).genre, 'autre');
 });
+
+test('bars et cafés ont leur propre couleur', () => {
+  assert.strictEqual(C.classify({ amenity: 'pub', cuisine: 'burger', name: 'X' }).genre, 'bar');
+  assert.strictEqual(C.classify({ amenity: 'bar', cuisine: '', name: 'Le Balto' }).genre, 'bar');
+  assert.strictEqual(C.classify({ amenity: 'cafe', cuisine: 'crepe', name: 'X' }).genre, 'creperie');
+  assert.strictEqual(C.classify({ amenity: 'cafe', cuisine: '', name: 'Chez Lulu' }).genre, 'cafe');
+  assert.deepStrictEqual(C.classify({ amenity: 'restaurant', cuisine: '', name: 'Gorillaz Bar' }), { genre: 'bar', guessed: true });
+  assert.strictEqual(C.classify({ amenity: 'restaurant', cuisine: '', name: 'Pizza Bar' }).genre, 'italien');
+  assert.deepStrictEqual(C.classify({ amenity: 'fast_food', cuisine: '', name: 'Toma' }), { genre: 'rapide', guessed: true });
+});

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Où manger à Compiègne ? La carte de tous les restaurants</title>
-  <meta name="description" content="Tous les restaurants de Compiègne sur une carte, en couleur par genre de cuisine : italien, kebab, japonais, français… Filtres, recherche, horaires et avis.">
+  <title>Où manger à Compiègne ? Tous les restos, bars et cafés sur une carte</title>
+  <meta name="description" content="Tous les restaurants, bars et cafés de Compiègne et de son agglomération sur une carte, en couleur par genre : italien, kebab, japonais, français, bar… Filtres, recherche, horaires et avis.">
   <meta name="theme-color" content="#1d3a2f">
   <link rel="icon" href="img/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="lib/leaflet/leaflet.css">
@@ -18,12 +18,12 @@
       </span>
       <span class="brand-text">
         <strong>Où manger à Compiègne&nbsp;?</strong>
-        <small id="subtitle">Tous les restos sur une carte</small>
+        <small id="subtitle">Tous les restos, bars et cafés sur une carte</small>
       </span>
     </a>
     <div class="search">
       <svg class="search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Pizza, sushi, un nom de resto…" autocomplete="off" aria-label="Rechercher un restaurant">
+      <input id="q" type="search" placeholder="Pizza, sushi, bar, un nom…" autocomplete="off" aria-label="Rechercher un resto, un bar ou un café">
       <button id="clearQ" class="search-clear" type="button" aria-label="Effacer la recherche" hidden>×</button>
     </div>
     <button id="nearMe" class="btn-near" type="button">
@@ -50,16 +50,17 @@
         <button id="resetAll" class="link-btn" type="button" hidden>Tout effacer</button>
       </div>
       <ul class="list" id="list"></ul>
-      <p class="empty" id="empty" hidden>Aucun resto ne correspond. Essayez d’enlever un filtre.</p>
+      <p class="empty" id="empty" hidden>Aucun lieu ne correspond. Essayez d’enlever un filtre.</p>
       <p class="credits">
-        Liste&nbsp;: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© contributeurs OpenStreetMap</a>,
+        Liste&nbsp;: <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© contributeurs OpenStreetMap</a>
+        et <a href="https://www.sirene.fr/" target="_blank" rel="noopener">registre Sirene de l’INSEE</a>,
         mise à jour le <span id="updated"></span>. Les horaires peuvent changer&nbsp;: appelez avant d’y aller.
       </p>
     </div>
     <article class="detail" id="detail" hidden></article>
   </aside>
 
-  <div id="map" role="region" aria-label="Carte des restaurants"></div>
+  <div id="map" role="region" aria-label="Carte des restaurants, bars et cafés"></div>
 
   <script src="js/config.js"></script>
   <script src="lib/leaflet/leaflet.js"></script>

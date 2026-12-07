@@ -1,7 +1,8 @@
 # Où manger à Compiègne ?
 
-La carte de tous les restaurants de Compiègne (et des communes collées : Margny, Venette, Jaux…),
-**une couleur par genre de cuisine** : Kebab · Grec en violet, Italien & pizza en rouge, Japonais & sushi en rose…
+La carte de tous les restaurants, bars et cafés de Compiègne et des 21 autres communes de l’agglomération
+(Margny, Venette, Jaux, Lacroix-Saint-Ouen, Verberie…), **une couleur par genre** : Kebab · Grec en violet,
+Italien & pizza en rouge, Japonais & sushi en rose, Bar & pub en noir, Café & salon de thé en vert clair…
 
 - Recherche (« pizza », « sushi », un nom, une rue) — sans se soucier des accents.
 - Filtres : genres (plusieurs à la fois), **Ouvert maintenant**, À emporter, Livraison, Terrasse.
@@ -21,7 +22,15 @@ puis ouvrir http://localhost:6350
 
 ## Les données
 
-La liste vient d’**OpenStreetMap** (gratuit, libre, `data/restos.json`). Pour la rafraîchir :
+La liste (`data/restos.json`) mélange deux sources gratuites et ouvertes :
+
+1. **OpenStreetMap** — la plus riche (genre de cuisine, horaires, téléphone, terrasse…).
+2. **Le registre des entreprises (INSEE Sirene)** — le plus complet : tout établissement déclaré restaurant,
+   restauration rapide ou débit de boissons. On n’y garde que ceux qui ont un nom d’enseigne, qui ne sont pas
+   déjà dans OpenStreetMap, et pas les cuisines installées dans un logement ni celles qui portent juste le nom
+   d’une personne. Ces fiches disent « Infos limitées » (pas d’horaires ni de téléphone).
+
+Pour rafraîchir la liste (~2 minutes) :
 
 ```
 npm run restos

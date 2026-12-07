@@ -7,10 +7,10 @@
   var GENRES = [
     { id: 'francais', label: 'Français & brasserie', color: '#2563eb',
       tags: ['french', 'bistro', 'brasserie', 'traditional', 'regional', 'european', 'steak_house', 'grill', 'seafood', 'fish', 'local'],
-      words: ['brasserie', 'bistrot', 'bistro', 'auberge', 'ferme', 'hostellerie', 'table', 'grill', 'atelier', 'relais', 'coq d', 'pigeonnier', 'pigeonier', 'accordailles', 'gourmet', 'buissonnet', 'rethonde'] },
+      words: ['brasserie', 'bistrot', 'bistro', 'auberge', 'ferme', 'hostellerie', 'table', 'grill', 'atelier', 'relais', 'coq d', 'pigeonnier', 'pigeonier', 'accordailles', 'gourmet', 'buissonnet', 'rethonde', 'boeuf', 'bœuf', 'courte paille'] },
     { id: 'italien', label: 'Italien & pizza', color: '#dc2626',
       tags: ['italian', 'pizza', 'pasta'],
-      words: ['pizz', 'pasta', 'pâtes', 'ristorante', 'trattoria', 'gusto', 'stromboli', 'napoli'] },
+      words: ['pizz', 'pasta', 'pâtes', 'ristorante', 'trattoria', 'gusto', 'stromboli', 'napoli', 'italien', 'mamma', 'focaccia'] },
     { id: 'grec', label: 'Kebab · Grec', color: '#7c3aed',
       tags: ['kebab', 'greek', 'turkish', 'doner', 'gyros'],
       words: ['kebab', 'grec', 'istanbul', 'izmir', 'antalya', 'gyros'] },
@@ -22,22 +22,28 @@
       words: ['chicken', 'krousty', 'tacos', 'snack', 'sandwich'] },
     { id: 'japonais', label: 'Japonais & sushi', color: '#db2777',
       tags: ['japanese', 'sushi', 'ramen', 'poke'],
-      words: ['sushi', 'japon', 'ramen', 'poke', 'poké'] },
+      words: ['sushi', 'zushi', 'japon', 'ramen', 'poke', 'poké'] },
     { id: 'asiatique', label: 'Chinois, thaï & viet', color: '#0d9488',
       tags: ['asian', 'chinese', 'thai', 'vietnamese', 'korean', 'cambodian', 'noodle', 'wok'],
       words: ['wok', 'asie', 'asia', 'chine', 'thaï', 'thai', 'pho', 'dragon', 'étoile'] },
     { id: 'indien', label: 'Indien', color: '#f59e0b',
       tags: ['indian', 'pakistani', 'nepalese', 'sri_lankan'],
-      words: ['india', 'indien', 'taj', 'bollywood', 'curry'] },
+      words: ['india', 'indien', 'taj', 'bollywood', 'curry', 'tandoori', 'punjab'] },
     { id: 'oriental', label: 'Oriental & africain', color: '#92400e',
       tags: ['moroccan', 'arab', 'lebanese', 'african', 'couscous', 'algerian', 'tunisian', 'middle_eastern', 'oriental', 'senegalese'],
-      words: ['couscous', 'fatma', 'liban', 'sésame', 'aurassi', 'tajine', 'oriental'] },
+      words: ['couscous', 'fatma', 'liban', 'sésame', 'aurassi', 'tajine', 'oriental', 'phoenicia'] },
     { id: 'creperie', label: 'Crêperie', color: '#0284c7',
       tags: ['crepe', 'crepes', 'galette', 'breton'],
       words: ['crêpe', 'crepe', 'crêperie', 'galette'] },
     { id: 'monde', label: 'Autres pays', color: '#16a34a',
       tags: ['portuguese', 'mexican', 'spanish', 'brazilian', 'peruvian', 'caribbean', 'polish', 'russian', 'tapas', 'latin_american', 'international'],
-      words: ['tapas', 'mexic', 'portug'] },
+      words: ['tapas', 'mexic', 'portug', 'lusitalia'] },
+    { id: 'cafe', label: 'Café & salon de thé', color: '#65a30d',
+      tags: ['coffee_shop', 'coffee', 'tea', 'bubble_tea', 'cake', 'pastry', 'dessert', 'ice_cream', 'breakfast', 'juice', 'donut', 'cookies'],
+      words: ['café', 'cafe ', 'coffee', 'salon de th', 'fleur de th', ' tea ', 'cookie', 'cooky', 'madeleine', 'glacier'] },
+    { id: 'bar', label: 'Bar & pub', color: '#1e293b',
+      tags: ['beer', 'cocktail', 'wine', 'pub'],
+      words: [' bar ', ' pub ', 'beer', 'bière', 'biere', 'lounge', 'tavern', 'irish', 'cocktail', 'brewery', 'brasseur'] },
     { id: 'autre', label: 'Autre', color: '#6b7280', tags: [], words: [] },
   ];
 
@@ -68,13 +74,18 @@
     return null;
   }
 
-  // Renvoie { genre, guessed } pour un resto.
+  var BAR_TYPES = { bar: 1, pub: 1, biergarten: 1 };
+
+  // Renvoie { genre, guessed } pour un resto, un bar ou un café.
   function classify(r) {
     if (CORRECTIONS[r.id]) return { genre: CORRECTIONS[r.id], guessed: false };
+    if (BAR_TYPES[r.amenity]) return { genre: 'bar', guessed: false };
     var g = fromTags(r.cuisine);
     if (g) return { genre: g, guessed: false };
+    if (r.amenity === 'cafe') return { genre: 'cafe', guessed: false };
     g = fromName(r.name);
     if (g) return { genre: g, guessed: true };
+    if (r.amenity === 'fast_food') return { genre: 'rapide', guessed: true };
     return { genre: 'autre', guessed: !r.cuisine };
   }
 
@@ -88,6 +99,8 @@
     asian: 'asiatique', chinese: 'chinois', thai: 'thaï', vietnamese: 'vietnamien',
     indian: 'indien', moroccan: 'marocain', arab: 'arabe', african: 'africain',
     lebanese: 'libanais', crepe: 'crêpes', portuguese: 'portugais', coffee_shop: 'café',
+    coffee: 'café', tea: 'thé', cake: 'gâteaux', pastry: 'pâtisserie', ice_cream: 'glaces',
+    beer: 'bière', cocktail: 'cocktails', wine: 'vin', breakfast: 'petit-déjeuner',
   };
   function tagsFr(cuisine) {
     return String(cuisine || '').split(/[;,]/).map(function (t) { t = t.trim(); return TAG_FR[t] || t.replace(/_/g, ' '); })

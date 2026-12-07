@@ -385,7 +385,7 @@
     var list = filtered();
     renderChips();
     els.list.innerHTML = list.map(itemHtml).join('');
-    els.count.textContent = list.length + (list.length > 1 ? ' restos' : ' resto') +
+    els.count.textContent = list.length + (list.length > 1 ? ' lieux' : ' lieu') +
       (state.f.open ? ' ouverts maintenant' : '') + (state.me ? ', du plus proche au plus loin' : '');
     els.empty.hidden = list.length > 0;
     var active = state.q || anyGenre() || state.f.open || state.f.takeaway || state.f.delivery || state.f.terrace;
@@ -422,12 +422,13 @@
     if (r.wheelchair === 'limited') feats.push('Accès fauteuil limité');
     var badge = r.open === true ? ' <span class="badge open">Ouvert maintenant</span>' : r.open === false ? ' <span class="badge closed">Fermé maintenant</span>' : '';
 
-    var html = '<button class="back" type="button" data-back>' + icon('back') + 'Tous les restos</button>' +
+    var html = '<button class="back" type="button" data-back>' + icon('back') + 'Toute la liste</button>' +
       '<div class="d-card" style="--c:' + g.color + '">' +
       '<span class="d-genre"><span class="dot"></span>' + esc(g.label) + '</span>' +
       '<h2 class="d-name">' + esc(r.name) + '</h2>' +
       (r.tagsFr ? '<p class="d-tags">Cuisine&nbsp;: ' + esc(r.tagsFr) + badge + '</p>' : (badge ? '<p class="d-tags">' + badge + '</p>' : '')) +
-      (r.guessed && r.genre !== 'autre' ? '<p class="d-guess">Genre deviné d’après le nom.</p>' : '') +
+      (r.guessed && r.genre !== 'autre' ? '<p class="d-guess">Genre deviné, pas encore précisé.</p>' : '') +
+      (r.src === 'sirene' ? '<p class="d-guess">Infos limitées&nbsp;: ce lieu vient du registre des entreprises, sans horaires ni téléphone pour l’instant.</p>' : '') +
       '<div class="d-actions">' +
         '<a class="d-act" href="' + esc(dir) + '" target="_blank" rel="noopener">' + icon('route') + 'Itinéraire</a>' +
         '<a class="d-act" href="' + (tel ? 'tel:' + esc(tel) : '#') + '"' + (tel ? '' : ' aria-disabled="true" tabindex="-1"') + '>' + icon('phone') + 'Appeler</a>' +
@@ -439,7 +440,7 @@
       (feats.length ? '<li>' + icon('info') + '<span class="features">' + feats.map(function (f) { return '<span class="feat">' + f + '</span>'; }).join('') + '</span></li>' : '') +
       '</ul></div>' +
       '<section class="reviews" id="reviews"></section>' +
-      '<a class="fix-link" href="https://www.openstreetmap.org/note/new#map=19/' + r.lat + '/' + r.lon + '" target="_blank" rel="noopener">Une info fausse ou un resto fermé&nbsp;? Signalez-le sur OpenStreetMap</a>';
+      '<a class="fix-link" href="https://www.openstreetmap.org/note/new#map=19/' + r.lat + '/' + r.lon + '" target="_blank" rel="noopener">Une info fausse ou un lieu fermé&nbsp;? Signalez-le sur OpenStreetMap</a>';
 
     els.detail.innerHTML = html;
     els.detail.hidden = false;
@@ -461,7 +462,7 @@
     document.body.classList.remove('has-detail');
     if (mapView) mapView.resize();
     history.replaceState(null, '', location.pathname + location.search);
-    document.title = 'Où manger à Compiègne ? La carte de tous les restaurants';
+    document.title = 'Où manger à Compiègne ? Tous les restos, bars et cafés sur une carte';
   }
 
   function setSheet(s) { els.panel.setAttribute('data-state', s); }
@@ -543,7 +544,7 @@
         if (isPhone()) setSheet('half');
       }, function () {
         els.near.disabled = false;
-        alert('Position refusée ou introuvable. Autorisez la localisation pour trier les restos par distance.');
+        alert('Position refusée ou introuvable. Autorisez la localisation pour trier les lieux par distance.');
       }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
     });
 
@@ -591,7 +592,7 @@
     state.restos.forEach(function (r) { byId[r.id] = r; });
     refreshOpen();
     els.updated.textContent = new Date(data.updated + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-    els.subtitle.textContent = state.restos.length + ' restaurants sur une carte, par genre de cuisine';
+    els.subtitle.textContent = state.restos.length + ' restos, bars et cafés, en couleur par genre';
 
     state.restos.forEach(function (r) { mapView.add(r, function (x) { openDetail(x, false); }); });
     wire();
@@ -609,7 +610,7 @@
   Promise.all([mapReady, fetch('data/restos.json').then(function (r) { return r.json(); })])
     .then(function (res) { start(res[1]); })
     .catch(function (e) {
-      els.count.textContent = 'La liste des restos ne charge pas. Rechargez la page.';
+      els.count.textContent = 'La liste ne charge pas. Rechargez la page.';
       console.error(e);
     });
 })();
