@@ -476,7 +476,7 @@
       t = setTimeout(function () {
         state.q = els.q.value;
         if (state.selected) closeDetail();
-        render({ fit: true });
+        render(); // la carte garde son zoom
         if (isPhone() && state.q) setSheet('half');
       }, 150);
     });
